@@ -9,6 +9,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
+from .profiles import resolve_profile
 from .studio import VERSION
 
 
@@ -25,6 +26,14 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
     result["device_profile"] = {
         key: info.get(key)
         for key in ("firmware", "model", "led_count", "columns", "rows", "diy_type")
+    }
+    profile = resolve_profile(info)
+    result["resolved_product"] = {
+        "product_id": profile.product_id,
+        "family": profile.family,
+        "matrix_width": profile.matrix_width,
+        "matrix_height": profile.matrix_height,
+        "native_controls_unlocked_by_profile": profile.verified_native_controls,
     }
     result["reported"] = {
         key: reported.get(key) for key in ("power", "mode", "scene", "brightness_percent")

@@ -7,7 +7,7 @@ const http = require("node:http");
 const { chromium } = require("playwright");
 const assets = path.resolve(
   __dirname,
-  "../../custom_components/hello_fairy_ble/frontend",
+  "../../custom_components/hello_fairy_universal/frontend",
 );
 let browser,
   server,
@@ -111,7 +111,7 @@ async function check(name, fn) {
       res.end(fs.readFileSync(path.join(assets, name.slice(1))));
     } else
       res.end(
-        '<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><script type="module">import "/editor.js";window.editor=document.createElement("hello-fairy-canvas-editor");editor.setConfig({curtains:[{name:"Left",address:"AA:BB:CC:DD:EE:01"},{name:"Right",address:"AA:BB:CC:DD:EE:02"}]});window.writes=[];editor.hass={services:{hello_fairy_ble:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callService:(...args)=>writes.push(args)};document.body.append(editor);</script>',
+        '<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0"><script type="module">import "/editor.js";window.editor=document.createElement("hello-fairy-universal-canvas-editor");editor.setConfig({curtains:[{name:"Left",address:"AA:BB:CC:DD:EE:01"},{name:"Right",address:"AA:BB:CC:DD:EE:02"}]});window.writes=[];editor.hass={services:{hello_fairy_universal:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callService:(...args)=>writes.push(args)};document.body.append(editor);</script>',
       );
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -169,7 +169,7 @@ async function check(name, fn) {
   await check(
     "Painting tools remain usable and editing cancels animation",
     async () => {
-      await page.locator("hello-fairy-canvas-editor #grid").focus();
+      await page.locator("hello-fairy-universal-canvas-editor #grid").focus();
       await page.keyboard.press("Delete");
       assert.equal(await page.evaluate(() => editor._previewRunning), false);
       assert.equal(await page.evaluate(() => editor._previewRAF), undefined);
@@ -178,7 +178,7 @@ async function check(name, fn) {
   await check("Playback setting changes cancel preview", async () => {
     await page.evaluate(() => editor._startMovementPreview());
     await page
-      .locator("hello-fairy-canvas-editor #movement")
+      .locator("hello-fairy-universal-canvas-editor #movement")
       .selectOption("right");
     assert.equal(await page.evaluate(() => editor._previewRunning), false);
   });
@@ -217,7 +217,7 @@ async function check(name, fn) {
       assert.equal(await page.evaluate(() => editor._previewRunning), false);
       assert.match(
         await page
-          .locator("hello-fairy-canvas-editor #preview-state")
+          .locator("hello-fairy-universal-canvas-editor #preview-state")
           .innerText(),
         /Reduced motion/,
       );

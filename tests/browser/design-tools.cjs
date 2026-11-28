@@ -6,7 +6,7 @@ const path = require("node:path");
 const http = require("node:http");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "../..");
-const frontend = path.join(root, "custom_components/hello_fairy_ble/frontend");
+const frontend = path.join(root, "custom_components/hello_fairy_universal/frontend");
 
 (async () => {
   const tools = await import(
@@ -130,7 +130,7 @@ const frontend = path.join(root, "custom_components/hello_fairy_ble/frontend");
     }
     res.setHeader("Content-Type", "text/html");
     res.end(
-      `<script type="module">import './editor.js';const e=document.createElement('hello-fairy-canvas-editor');e.setConfig({curtains:[{name:'Left',address:'AA:BB:CC:DD:EE:01'},{name:'Right',address:'AA:BB:CC:DD:EE:02'}]});window.calls=[];e.hass={services:{hello_fairy_ble:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callService:async(...args)=>window.calls.push(args)};document.body.append(e);window.editor=e;</script>`,
+      `<script type="module">import './editor.js';const e=document.createElement('hello-fairy-universal-canvas-editor');e.setConfig({curtains:[{name:'Left',address:'AA:BB:CC:DD:EE:01'},{name:'Right',address:'AA:BB:CC:DD:EE:02'}]});window.calls=[];e.hass={services:{hello_fairy_universal:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callService:async(...args)=>window.calls.push(args)};document.body.append(e);window.editor=e;</script>`,
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -146,7 +146,7 @@ const frontend = path.join(root, "custom_components/hello_fairy_ble/frontend");
       errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}`);
-    const editor = page.locator("hello-fairy-canvas-editor");
+    const editor = page.locator("hello-fairy-universal-canvas-editor");
     await editor.locator("#creative-tools summary").click();
     await editor.locator("#region-target").selectOption("1");
     await editor.locator("#text-content").fill("HI");

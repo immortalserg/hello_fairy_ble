@@ -41,7 +41,7 @@ export function normalizeConfig(config) {
   if (new Set(checked.map((c) => c.address)).size !== checked.length)
     throw new Error("Each curtain must have a different address.");
   return {
-    type: "hello-fairy-canvas-editor",
+    type: "hello-fairy-universal-canvas-editor",
     title: String(config.title || "Curtain Studio"),
     curtains: checked,
   };
@@ -805,7 +805,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
     this._$("redo").disabled =
       this._busy || this._loading || !this._redo.length;
     const available = Boolean(
-      this._hass?.services?.hello_fairy_ble?.[
+      this._hass?.services?.hello_fairy_universal?.[
         this._designKind === "animation"
           ? "set_two_picture_animation"
           : "set_frame"
@@ -827,7 +827,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       this._externalBusy ||
       this._capabilityBlocked ||
       !this._animationFrames.every(Boolean) ||
-      !this._hass?.services?.hello_fairy_ble?.set_two_picture_animation;
+      !this._hass?.services?.hello_fairy_universal?.set_two_picture_animation;
     this._$("animation-state").textContent = this._animationFrames
       .map((f, i) => `${i === 0 ? "A" : "B"}: ${f ? "saved" : "empty"}`)
       .join(" · ");
@@ -1114,7 +1114,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       this._loading ||
       this._capabilityBlocked ||
       this._externalBusy ||
-      !this._hass?.services?.hello_fairy_ble?.set_diy_playback;
+      !this._hass?.services?.hello_fairy_universal?.set_diy_playback;
   }
   _mini(c, pixels, width) {
     c.width = width;
@@ -1138,7 +1138,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
     this._updateButtons();
     try {
       for (const c of this._config.curtains)
-        await this._hass.callService("hello_fairy_ble", "set_diy_playback", {
+        await this._hass.callService("hello_fairy_universal", "set_diy_playback", {
           address: c.address,
           kind: this._designKind,
           ...this._settings[this._designKind],
@@ -1168,7 +1168,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       settings.speed !== 100 ||
       settings.brightness !== 100
     )
-      await this._hass.callService("hello_fairy_ble", "set_diy_playback", {
+      await this._hass.callService("hello_fairy_universal", "set_diy_playback", {
         address: curtain.address,
         kind,
         ...settings,
@@ -1198,7 +1198,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       this._capabilityBlocked ||
       this._externalBusy ||
       !this._animationFrames.every(Boolean) ||
-      !this._hass?.services?.hello_fairy_ble?.set_two_picture_animation
+      !this._hass?.services?.hello_fairy_universal?.set_two_picture_animation
     )
       return;
     this._finishStroke();
@@ -1216,7 +1216,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
           `Uploading two pictures: ${curtain.name} (${i + 1} of ${this._config.curtains.length})…`,
         );
         await this._hass.callService(
-          "hello_fairy_ble",
+          "hello_fairy_universal",
           "set_two_picture_animation",
           {
             address: curtain.address,
@@ -1252,7 +1252,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       this._loading ||
       this._capabilityBlocked ||
       this._externalBusy ||
-      !this._hass?.services?.hello_fairy_ble?.set_frame
+      !this._hass?.services?.hello_fairy_universal?.set_frame
     )
       return;
     this._finishStroke();
@@ -1264,7 +1264,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       for (let i = 0; i < frames.length; i++) {
         const curtain = this._config.curtains[i];
         this._message(`Sending ${i + 1} of ${frames.length}: ${curtain.name}…`);
-        await this._hass.callService("hello_fairy_ble", "set_frame", {
+        await this._hass.callService("hello_fairy_universal", "set_frame", {
           address: curtain.address,
           pixels: transformCurtain(
             frames[i],
@@ -1295,5 +1295,5 @@ export class HelloFairyCurtainStudio extends HTMLElement {
   }
 }
 
-if (!customElements.get("hello-fairy-canvas-editor"))
-  customElements.define("hello-fairy-canvas-editor", HelloFairyCurtainStudio);
+if (!customElements.get("hello-fairy-universal-canvas-editor"))
+  customElements.define("hello-fairy-universal-canvas-editor", HelloFairyCurtainStudio);

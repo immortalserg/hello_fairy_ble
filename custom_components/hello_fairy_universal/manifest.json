@@ -1,0 +1,31 @@
+{
+  "domain": "hello_fairy_universal",
+  "name": "Hello Fairy Universal BLE",
+  "bluetooth": [
+    {
+      "local_name": "Hello Fairy-*",
+      "connectable": true
+    },
+    {
+      "service_uuid": "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@immortalserg"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth",
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
+  ],
+  "documentation": "https://github.com/immortalserg/hello_fairy_ble",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/immortalserg/hello_fairy_ble/issues",
+  "requirements": [],
+  "version": "0.1.0-beta.1"
+}

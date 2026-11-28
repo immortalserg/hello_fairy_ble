@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util.hass_dict import HassKey
 
 from .api import HelloFairyAPI, HelloFairyConnectionPool
+from .coexistence import controlled_by_original
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,6 +59,7 @@ class HelloFairyCoordinator(DataUpdateCoordinator[HelloFairyApiData]):
             self._async_push_data,
             connection_pool=pool,
             ble_device_callback=self._get_ble_device,
+            ownership_conflict=lambda: controlled_by_original(hass, self.device_address),
         )
 
         # Initialize DataUpdateCoordinator

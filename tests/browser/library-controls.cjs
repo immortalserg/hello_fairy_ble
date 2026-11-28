@@ -7,10 +7,10 @@ const http = require("node:http");
 const path = require("node:path");
 const assets = path.resolve(
   __dirname,
-  "../../custom_components/hello_fairy_ble/frontend",
+  "../../custom_components/hello_fairy_universal/frontend",
 );
-const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><hello-fairy-design-library></hello-fairy-design-library><script type="module">
-import '/library.js';window.lib=document.querySelector('hello-fairy-design-library');window.calls=[];window.updates=[];
+const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><hello-fairy-universal-design-library></hello-fairy-universal-design-library><script type="module">
+import '/library.js';window.lib=document.querySelector('hello-fairy-universal-design-library');window.calls=[];window.updates=[];
 const picture={kind:'picture',width:20,frames:[Array(400).fill(0)]};
 window.state={designs:[{id:'red',name:'Red <script>',design:picture},{id:'blue',name:'Blue',design:{...picture,frames:[Array(400).fill(120)]}}],playlists:[{id:'first',name:'Evening',items:[{design_id:'red',seconds:30}],loop:false,shuffle:false,repeat_count:1,end_design_id:null},{id:'second',name:'Morning',items:[{design_id:'blue',seconds:45}],loop:false,shuffle:false,repeat_count:1,end_design_id:null}],selected_playlist_id:'first',favorites:[],orientations:{'AA:BB:CC:DD:EE:01':{flip_x:true}},status:{state:'stopped',message:'Stopped'}};
 state.playlist=state.playlists[0];window.failSave=false;window.libraryEvents=0;
@@ -57,7 +57,7 @@ async function check(name, callback) {
     d.accept(d.type() === "prompt" ? "Weekend" : undefined),
   );
   await page.goto("http://127.0.0.1:" + server.address().port);
-  const library = page.locator("hello-fairy-design-library");
+  const library = page.locator("hello-fairy-universal-design-library");
   const get = (id) => library.locator("#" + id);
   await get("playlist-name").waitFor();
   await page.waitForFunction(() => lib._data?.designs?.length === 2);

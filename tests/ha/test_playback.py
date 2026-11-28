@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from custom_components.hello_fairy_ble.library import StudioLibrary
-from custom_components.hello_fairy_ble.rendering import render_clock, render_pages
+from custom_components.hello_fairy_universal.library import StudioLibrary
+from custom_components.hello_fairy_universal.rendering import render_clock, render_pages
 
 from .conftest import ADDRESS
 from .test_library import curtain, design, saved
@@ -89,7 +89,7 @@ async def test_shuffle_keeps_each_step_once_per_cycle(library):
     )
     with (
         patch.object(library, "_hold", AsyncMock()),
-        patch("custom_components.hello_fairy_ble.library.random.shuffle") as shuffle,
+        patch("custom_components.hello_fairy_universal.library.random.shuffle") as shuffle,
     ):
         await library.command("start", {"addresses": [ADDRESS]})
         await library._task
@@ -102,7 +102,7 @@ async def test_favorite_recall_targets_orientation_and_dispatch(library):
     identifier = await saved(library)
     pattern = design()
     pattern["frames"][0][0] = 255
-    with patch("custom_components.hello_fairy_ble.library.async_dispatcher_send") as dispatch:
+    with patch("custom_components.hello_fairy_universal.library.async_dispatcher_send") as dispatch:
         await library.command(
             "save_design", {"design_id": identifier, "name": "Corner", "design": pattern}
         )
@@ -111,7 +111,7 @@ async def test_favorite_recall_targets_orientation_and_dispatch(library):
         )
         await library.command("save_orientation", {"address": ADDRESS, "rotation": 180})
     assert dispatch.call_count == 3
-    assert dispatch.call_args.args[1] == "hello_fairy_ble_library_changed"
+    assert dispatch.call_args.args[1] == "hello_fairy_universal_library_changed"
     await library.command("recall", {"design_id": identifier})
     await library._task
     assert c.set_frame.await_args.args[0][-1] == 255
@@ -268,8 +268,8 @@ async def test_new_services_and_websocket_recall(hass, hass_ws_client, hass_stor
     from homeassistant.exceptions import HomeAssistantError
     from homeassistant.setup import async_setup_component
 
-    from custom_components.hello_fairy_ble.const import DOMAIN
-    from custom_components.hello_fairy_ble.library import async_setup_library
+    from custom_components.hello_fairy_universal.const import DOMAIN
+    from custom_components.hello_fairy_universal.library import async_setup_library
 
     assert await async_setup_component(hass, "http", {})
     library = await async_setup_library(hass)

@@ -58,7 +58,7 @@ export class HelloFairyDesignLibrary extends HTMLElement {
   }
   async _request(action, payload = {}) {
     return this._hass.callWS({
-      type: "hello_fairy_ble/studio/library",
+      type: "hello_fairy_universal/studio/library",
       action,
       payload,
     });
@@ -599,7 +599,7 @@ export class HelloFairyDesignLibrary extends HTMLElement {
       );
       const link = document.createElement("a");
       link.href = url;
-      link.download = `hello-fairy-library-${new Date().toISOString().slice(0, 10)}.json`;
+      link.download = `hello-fairy-universal-library-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       this._message(
@@ -741,5 +741,5 @@ export class HelloFairyDesignLibrary extends HTMLElement {
     );
   }
 }
-if (!customElements.get("hello-fairy-design-library"))
-  customElements.define("hello-fairy-design-library", HelloFairyDesignLibrary);
+if (!customElements.get("hello-fairy-universal-design-library"))
+  customElements.define("hello-fairy-universal-design-library", HelloFairyDesignLibrary);

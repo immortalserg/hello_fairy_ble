@@ -5,6 +5,9 @@ https://github.com/tonylofgren/aurora-smart-home
 """
 
 
+from .capability_policy import resolve_capabilities
+
+
 def decode_extensions(data: bytes) -> dict:
     """GetDeviceInfoCmd's counted, variable-width extension list.
 
@@ -52,6 +55,4 @@ def decode_extensions(data: bytes) -> dict:
 
 def is_researched_profile(info: dict | None) -> bool:
     """New native controls remain restricted to the recorded model/firmware."""
-    return info is not None and tuple(
-        info.get(k) for k in ("model", "firmware", "led_count", "columns", "rows", "diy_type")
-    ) == ("25025", "4.6.0", 400, 20, 20, 3)
+    return resolve_capabilities(info).native_controls

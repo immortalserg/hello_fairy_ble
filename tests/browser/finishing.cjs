@@ -8,15 +8,15 @@ const fs = require("node:fs"),
 const root = path.resolve(__dirname, "../..");
 const asset = path.join(
   root,
-  "custom_components/hello_fairy_ble/frontend/library.js",
+  "custom_components/hello_fairy_universal/frontend/library.js",
 );
-const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><hello-fairy-design-library></hello-fairy-design-library><script type="module">
+const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><hello-fairy-universal-design-library></hello-fairy-universal-design-library><script type="module">
 import '/library.js';
 window.calls=[]; window.confirmations=[]; window.acceptConfirm=true; window.confirm=message=>{confirmations.push(message);return acceptConfirm};
 window.data={designs:[{id:'d1',name:'Heart',design:{width:20,kind:'picture',frames:[Array(400).fill(0)]}}],playlists:[{id:'p1',name:'Evening'}],selected_playlist_id:'p1',playlist:{name:'Evening',items:[{design_id:'d1',seconds:30}],loop:false,repeat_count:1},favorites:[],layouts:[],orientations:{},status:{state:'stopped',message:'Playback stopped'}};
 window.backup={format:'hello-fairy-studio-library',version:1,data:{...data}};
 window.pendingValidation=false;window.validationError=false;
-window.library=document.querySelector('hello-fairy-design-library'); library.addresses=['AA:BB:CC:DD:EE:02','AA:BB:CC:DD:EE:01'];
+window.library=document.querySelector('hello-fairy-universal-design-library'); library.addresses=['AA:BB:CC:DD:EE:02','AA:BB:CC:DD:EE:01'];
 window.events=[];library.addEventListener('studio-apply-layout',event=>events.push(event.detail));
 library.editor={exportDesign:()=>data.designs[0].design};
 library.hass={callWS:async request=>{calls.push(structuredClone(request)); const p=request.payload||{};
@@ -104,7 +104,7 @@ let count = 0;
       const download = await downloadPromise;
       assert.match(
         download.suggestedFilename(),
-        /^hello-fairy-library-\d{4}-\d{2}-\d{2}\.json$/,
+        /^hello-fairy-universal-library-\d{4}-\d{2}-\d{2}\.json$/,
       );
       const stream = await download.createReadStream();
       let text = "";

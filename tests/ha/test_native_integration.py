@@ -15,11 +15,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hello_fairy_ble import RuntimeData
-from custom_components.hello_fairy_ble.const import DOMAIN
-from custom_components.hello_fairy_ble.native_capabilities import decode_extensions
-from custom_components.hello_fairy_ble.native_service import async_setup_native, perform_native
-from custom_components.hello_fairy_ble.pixel_protocol import build_packet
+from custom_components.hello_fairy_universal import RuntimeData
+from custom_components.hello_fairy_universal.const import DOMAIN
+from custom_components.hello_fairy_universal.native_capabilities import decode_extensions
+from custom_components.hello_fairy_universal.native_service import async_setup_native, perform_native
+from custom_components.hello_fairy_universal.pixel_protocol import build_packet
 
 from .conftest import ADDRESS, CAPABILITIES, INFO_PACKET, STATUS_PACKET
 
@@ -87,7 +87,7 @@ async def test_native_websocket_ble_failure_is_structured_and_not_retried(hass, 
     coordinator.set_native.side_effect = BleakError("Bluetooth GATT Error handle=12 error=133")
     await async_setup_native(hass)
     ws = await hass_ws_client(hass)
-    with patch("custom_components.hello_fairy_ble.native_service.async_stop_playlist", AsyncMock()):
+    with patch("custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()):
         await ws.send_json_auto_id(
             {
                 "type": f"{DOMAIN}/studio/native",
@@ -110,7 +110,7 @@ async def test_native_service_ble_failure_becomes_ha_error_without_retry(hass):
     coordinator = entry_with_native(hass)
     coordinator.set_native.side_effect = BleakError("Bluetooth GATT Error handle=12 error=133")
     await async_setup_native(hass)
-    with patch("custom_components.hello_fairy_ble.native_service.async_stop_playlist", AsyncMock()):
+    with patch("custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()):
         with pytest.raises(HomeAssistantError, match="Bluetooth GATT Error handle=12 error=133"):
             await hass.services.async_call(
                 DOMAIN,
@@ -142,7 +142,7 @@ async def test_native_service_ble_failure_becomes_ha_error_without_retry(hass):
 async def test_native_invalid_service_input_before_stop_or_transport(hass, action, payload):
     coordinator = entry_with_native(hass)
     with patch(
-        "custom_components.hello_fairy_ble.native_service.async_stop_playlist", AsyncMock()
+        "custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()
     ) as stop:
         with pytest.raises((ValueError, vol.Invalid)):
             await perform_native(hass, ADDRESS, action, payload)
@@ -267,7 +267,7 @@ async def test_scene_speed_requires_query_reply_then_reads_back(api, client):
     client.write_gatt_char.side_effect = write
     original = asyncio.wait_for
     with patch(
-        "custom_components.hello_fairy_ble.native.asyncio.wait_for",
+        "custom_components.hello_fairy_universal.native.asyncio.wait_for",
         lambda coro, timeout: original(coro, timeout=0.001),
     ):
         snapshot = await api.inspect_native()
@@ -330,7 +330,7 @@ async def test_scene_query_timeout_does_not_write_or_claim_support(api, client):
     await api._handle_notification(None, bytearray(INFO_PACKET))
     original = asyncio.wait_for
     with patch(
-        "custom_components.hello_fairy_ble.native.asyncio.wait_for",
+        "custom_components.hello_fairy_universal.native.asyncio.wait_for",
         lambda coro, timeout: original(coro, timeout=0.001),
     ):
         snapshot = await api.inspect_native()
@@ -352,7 +352,7 @@ async def test_native_readback_timeout_explains_single_attempt(api, client):
     client.write_gatt_char.side_effect = write
     original = asyncio.wait_for
     with patch(
-        "custom_components.hello_fairy_ble.native.asyncio.wait_for",
+        "custom_components.hello_fairy_universal.native.asyncio.wait_for",
         lambda coro, timeout: original(coro, timeout=0.001),
     ):
         with pytest.raises(

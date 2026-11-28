@@ -1,4 +1,4 @@
-DOMAIN = "hello_fairy_ble"
+DOMAIN = "hello_fairy_universal"
 DISCOVERY_NAMES = ("Hello Fairy-",)
 
 # Hello Fairy BLE Service and Characteristic UUIDs from fairy.yaml

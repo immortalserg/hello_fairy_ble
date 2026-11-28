@@ -6,13 +6,13 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
-const assets = path.join(root, "custom_components/hello_fairy_ble/frontend");
+const assets = path.join(root, "custom_components/hello_fairy_universal/frontend");
 const artifacts = path.join(root, "test-results/browser");
 fs.mkdirSync(artifacts, { recursive: true });
-const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-studio-panel></hello-fairy-studio-panel><script type="module">
-import '/panel.js';window.panel=document.querySelector('hello-fairy-studio-panel');window.writes=[];window.requests=[];
+const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-universal-studio-panel></hello-fairy-universal-studio-panel><script type="module">
+import '/panel.js';window.panel=document.querySelector('hello-fairy-universal-studio-panel');window.writes=[];window.requests=[];
 window.state={designs:[],playlist:{items:[],loop:false},playlists:[],favorites:[],orientations:{},status:{state:'stopped',message:'Stopped'}};
-panel.hass={user:{id:'admin'},services:{hello_fairy_ble:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},
+panel.hass={user:{id:'admin'},services:{hello_fairy_universal:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},
 callWS:async r=>{requests.push(r);if(r.type.endsWith('/devices'))return {curtains:[{address:'AA:BB:CC:DD:EE:01',name:'Xmas-Curtains-04 (Hello Fairy-0A4BPPPP)',discovered:true,snapshot:{}}]};
 if(r.action==='save_orientation'){const {address,...correction}=r.payload;state.orientations[address]=correction;}return structuredClone(state);},
 callService:async(...args)=>writes.push(args)};
@@ -54,8 +54,8 @@ async function check(name, fn) {
       panel._canvas?._pixels?.length === 400 &&
       panel.shadowRoot.querySelector("#library")._data,
   );
-  const p = page.locator("hello-fairy-studio-panel"),
-    e = p.locator("hello-fairy-canvas-editor");
+  const p = page.locator("hello-fairy-universal-studio-panel"),
+    e = p.locator("hello-fairy-universal-canvas-editor");
   await p.locator("#summary").click();
   await check("Opening installation settings sends no BLE commands", async () =>
     assert.equal(await page.evaluate(() => writes.length), 0),

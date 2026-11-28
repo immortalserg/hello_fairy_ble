@@ -76,14 +76,14 @@ Existing power, brightness, colors and presets work as before. New actions are a
 
 | Action | Purpose |
 | --- | --- |
-| `hello_fairy_ble.start_playlist` | Start the selected playlist, or an explicit optional `playlist_id`, on ordered `addresses`. |
-| `hello_fairy_ble.stop_playlist` | Stop playlist, recall, message or clock jobs after the current curtain operation. |
-| `hello_fairy_ble.playlist_next` / `playlist_previous` | Queue navigation for an active playlist. |
-| `hello_fairy_ble.playlist_pause` / `playlist_resume` | Pause future playlist uploads or resume the remaining hold without a resend. |
-| `hello_fairy_ble.show_design` | Recall `design_id` on optional ordered addresses, or its saved favorite targets. |
-| `hello_fairy_ble.show_message` | Send text/icon pages with duration and an optional `restore_design_id`. |
-| `hello_fairy_ble.start_clock` | Start occasional clock uploads on ordered addresses. |
-| `hello_fairy_ble.refresh_status` | Explicitly query device status (command `01`) for one configured address without stopping active playlists. |
+| `hello_fairy_universal.start_playlist` | Start the selected playlist, or an explicit optional `playlist_id`, on ordered `addresses`. |
+| `hello_fairy_universal.stop_playlist` | Stop playlist, recall, message or clock jobs after the current curtain operation. |
+| `hello_fairy_universal.playlist_next` / `playlist_previous` | Queue navigation for an active playlist. |
+| `hello_fairy_universal.playlist_pause` / `playlist_resume` | Pause future playlist uploads or resume the remaining hold without a resend. |
+| `hello_fairy_universal.show_design` | Recall `design_id` on optional ordered addresses, or its saved favorite targets. |
+| `hello_fairy_universal.show_message` | Send text/icon pages with duration and an optional `restore_design_id`. |
+| `hello_fairy_universal.start_clock` | Start occasional clock uploads on ordered addresses. |
+| `hello_fairy_universal.refresh_status` | Explicitly query device status (command `01`) for one configured address without stopping active playlists. |
 
 Expand **Use in Home Assistant automations** in Studio for playlist/design IDs. Favorite button entities can be selected directly in an automation without copying IDs. An explicit playlist ID starts that playlist without changing the shared Studio selection. `addresses` is a list, including when it contains only one curtain. Standard HA automation triggers can schedule these actions; no separate scheduler is installed.
 
@@ -121,7 +121,7 @@ For troubleshooting, Home Assistant's integration menu can download diagnostics.
 
 ## Native automation action
 
-`hello_fairy_ble.native_control` accepts one configured `address`, an `action` and a `payload` object. Actions are `inspect`, `music`, `scene_speed`, `clock_sync`, `countdown` and `timer`. Invalid settings fail before a connection or playback stop. Inspection makes read-only queries; other actions stop any Studio background job before proceeding. Device-specific gates still apply when called by automations.
+`hello_fairy_universal.native_control` accepts one configured `address`, an `action` and a `payload` object. Actions are `inspect`, `music`, `scene_speed`, `clock_sync`, `countdown` and `timer`. Invalid settings fail before a connection or playback stop. Inspection makes read-only queries; other actions stop any Studio background job before proceeding. Device-specific gates still apply when called by automations.
 
 | Action | Payload |
 | --- | --- |

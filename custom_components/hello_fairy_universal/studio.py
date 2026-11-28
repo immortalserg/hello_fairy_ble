@@ -21,8 +21,8 @@ from .library import async_setup_library
 from .native_service import async_setup_native
 
 VERSION = "2.1.0"
-PANEL_PATH = "hello-fairy-studio"
-STATIC_PATH = "/hello_fairy_ble_static"
+PANEL_PATH = "hello-fairy-universal-studio"
+STATIC_PATH = "/hello_fairy_universal_static"
 
 
 async def async_setup_studio(hass: HomeAssistant) -> None:
@@ -43,7 +43,7 @@ async def async_register_studio_panel(hass: HomeAssistant) -> None:
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_PATH,
-        webcomponent_name="hello-fairy-studio-panel",
+        webcomponent_name="hello-fairy-universal-studio-panel",
         sidebar_title="Curtain Studio",
         sidebar_icon="mdi:string-lights",
         module_url=f"{STATIC_PATH}/panel.js?v={VERSION}",
@@ -81,7 +81,7 @@ def _studio_device_display_name(
     return clean_ha or clean_bt
 
 
-@websocket_api.websocket_command({vol.Required("type"): "hello_fairy_ble/studio/devices"})
+@websocket_api.websocket_command({vol.Required("type"): "hello_fairy_universal/studio/devices"})
 @websocket_api.require_admin
 @callback
 def websocket_studio_devices(
@@ -112,7 +112,7 @@ def websocket_studio_devices(
 
 @websocket_api.websocket_command(
     {
-        vol.Required("type"): "hello_fairy_ble/studio/read_status",
+        vol.Required("type"): "hello_fairy_universal/studio/read_status",
         vol.Required("address"): str,
     }
 )

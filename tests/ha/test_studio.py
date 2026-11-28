@@ -10,8 +10,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hello_fairy_ble import RuntimeData, studio
-from custom_components.hello_fairy_ble.const import DOMAIN
+from custom_components.hello_fairy_universal import RuntimeData, studio
+from custom_components.hello_fairy_universal.const import DOMAIN
 
 from .conftest import ADDRESS
 
@@ -24,7 +24,7 @@ async def prepare(hass):
 async def test_admin_device_list_real_websocket(hass, hass_ws_client):
     await prepare(hass)
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "hello_fairy_ble/studio/devices"})
+    await client.send_json_auto_id({"type": "hello_fairy_universal/studio/devices"})
     result = await client.receive_json()
     assert result["success"] is True
     assert result["result"]["curtains"] == []
@@ -54,14 +54,14 @@ async def test_studio_devices_includes_ha_name_with_bt_name(hass, hass_ws_client
     )
 
     client = await hass_ws_client(hass)
-    await client.send_json_auto_id({"type": "hello_fairy_ble/studio/devices"})
+    await client.send_json_auto_id({"type": "hello_fairy_universal/studio/devices"})
     result = await client.receive_json()
     assert result["success"] is True
     assert result["result"]["curtains"][0]["name"] == "Hello Fairy-0A4BPPPP"
     assert result["result"]["curtains"][0]["bt_name"] == "Hello Fairy-0A4BPPPP"
 
     device_reg.async_update_device(device.id, name_by_user="Xmas-Curtains-04")
-    await client.send_json_auto_id({"type": "hello_fairy_ble/studio/devices"})
+    await client.send_json_auto_id({"type": "hello_fairy_universal/studio/devices"})
     renamed = await client.receive_json()
     assert renamed["success"] is True
     assert renamed["result"]["curtains"][0]["name"] == "Xmas-Curtains-04 (Hello Fairy-0A4BPPPP)"
@@ -71,7 +71,7 @@ async def test_studio_devices_includes_ha_name_with_bt_name(hass, hass_ws_client
 async def test_non_admin_cannot_read_devices(hass, hass_ws_client, hass_read_only_access_token):
     await prepare(hass)
     client = await hass_ws_client(hass, access_token=hass_read_only_access_token)
-    await client.send_json_auto_id({"type": "hello_fairy_ble/studio/devices"})
+    await client.send_json_auto_id({"type": "hello_fairy_universal/studio/devices"})
     result = await client.receive_json()
     assert result["success"] is False
     assert result["error"]["code"] == "unauthorized"
@@ -93,7 +93,7 @@ async def test_status_real_websocket_result_and_timeout(hass, hass_ws_client, fa
     entry.runtime_data = RuntimeData(coordinator, Mock())
     client = await hass_ws_client(hass)
     await client.send_json_auto_id(
-        {"type": "hello_fairy_ble/studio/read_status", "address": ADDRESS}
+        {"type": "hello_fairy_universal/studio/read_status", "address": ADDRESS}
     )
     result = await client.receive_json()
     if failure:
@@ -108,8 +108,8 @@ async def test_status_real_websocket_result_and_timeout(hass, hass_ws_client, fa
 async def test_bundled_assets_served_by_real_ha_http(hass, hass_client):
     await prepare(hass)
     client = await hass_client()
-    response = await client.get("/hello_fairy_ble_static/patterns.js")
+    response = await client.get("/hello_fairy_universal_static/patterns.js")
     assert response.status == 200
     assert "makePattern" in await response.text()
-    response = await client.get("/hello_fairy_ble_static/../../secrets.yaml")
+    response = await client.get("/hello_fairy_universal_static/../../secrets.yaml")
     assert response.status != 200

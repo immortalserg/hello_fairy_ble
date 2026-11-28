@@ -11,10 +11,10 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components import hello_fairy_ble as integration
-from custom_components.hello_fairy_ble import RuntimeData
-from custom_components.hello_fairy_ble.const import DOMAIN
-from custom_components.hello_fairy_ble.library import (
+from custom_components import hello_fairy_universal as integration
+from custom_components.hello_fairy_universal import RuntimeData
+from custom_components.hello_fairy_universal.const import DOMAIN
+from custom_components.hello_fairy_universal.library import (
     StudioLibrary,
     async_setup_library,
     validate_design,
@@ -345,8 +345,8 @@ async def test_transfer_failure_during_stop_remains_visible(library):
 
 @pytest.mark.parametrize("action", ["on", "off", "preset"])
 async def test_normal_entities_stop_background_before_controlling(hass, action):
-    from custom_components.hello_fairy_ble.light import HelloFairyLight
-    from custom_components.hello_fairy_ble.number import HelloFairyPresetNumber
+    from custom_components.hello_fairy_universal.light import HelloFairyLight
+    from custom_components.hello_fairy_universal.number import HelloFairyPresetNumber
 
     order = []
 

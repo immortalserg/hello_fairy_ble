@@ -18,8 +18,9 @@ from bleak import BleakError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 
+from .coexistence import controlled_by_original
 from .const import DOMAIN
 from .coordinator import HelloFairyCoordinator
 from .diy_controls import build_playback_commands
@@ -342,6 +343,12 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
     """Set up Hello Fairy integration from a config entry."""
+
+    if controlled_by_original(hass, config_entry.data["address"]):
+        raise ConfigEntryNotReady(
+            "This Bluetooth controller is already configured in the original "
+            "Hello Fairy integration. Assign each physical controller to only one integration."
+        )
 
     coordinator = HelloFairyCoordinator(hass, config_entry)
     await coordinator.async_config_entry_first_refresh()
