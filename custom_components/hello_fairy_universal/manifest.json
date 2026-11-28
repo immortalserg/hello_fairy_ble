@@ -1,6 +1,6 @@
 {
-  "domain": "hello_fairy_ble",
-  "name": "Hello Fairy Bluetooth Lights",
+  "domain": "hello_fairy_universal",
+  "name": "Hello Fairy Universal BLE",
   "bluetooth": [
     {
       "local_name": "Hello Fairy-*",
@@ -22,10 +22,10 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/immortalserg/hello_fairy_ble",
+  "documentation": "https://github.com/immortalserg/hello_fairy_universal",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/immortalserg/hello_fairy_ble/issues",
+  "issue_tracker": "https://github.com/immortalserg/hello_fairy_universal/issues",
   "requirements": [],
   "version": "2.1.0"
 }
