@@ -3,6 +3,7 @@
 Installation alongside the original integration is supported, but a single
 physical BLE controller must only be assigned to one integration.
 """
+
 from __future__ import annotations
 
 from homeassistant.const import CONF_ADDRESS

@@ -6,7 +6,10 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const root = path.resolve(__dirname, "../..");
-const assets = path.join(root, "custom_components/hello_fairy_universal/frontend");
+const assets = path.join(
+  root,
+  "custom_components/hello_fairy_universal/frontend",
+);
 const artifacts = path.join(root, "test-results/browser");
 fs.mkdirSync(artifacts, { recursive: true });
 const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-universal-studio-panel></hello-fairy-universal-studio-panel><script type="module">

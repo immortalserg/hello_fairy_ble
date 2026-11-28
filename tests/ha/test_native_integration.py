@@ -18,7 +18,10 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.hello_fairy_universal import RuntimeData
 from custom_components.hello_fairy_universal.const import DOMAIN
 from custom_components.hello_fairy_universal.native_capabilities import decode_extensions
-from custom_components.hello_fairy_universal.native_service import async_setup_native, perform_native
+from custom_components.hello_fairy_universal.native_service import (
+    async_setup_native,
+    perform_native,
+)
 from custom_components.hello_fairy_universal.pixel_protocol import build_packet
 
 from .conftest import ADDRESS, CAPABILITIES, INFO_PACKET, STATUS_PACKET
@@ -87,7 +90,9 @@ async def test_native_websocket_ble_failure_is_structured_and_not_retried(hass, 
     coordinator.set_native.side_effect = BleakError("Bluetooth GATT Error handle=12 error=133")
     await async_setup_native(hass)
     ws = await hass_ws_client(hass)
-    with patch("custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()):
+    with patch(
+        "custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()
+    ):
         await ws.send_json_auto_id(
             {
                 "type": f"{DOMAIN}/studio/native",
@@ -110,7 +115,9 @@ async def test_native_service_ble_failure_becomes_ha_error_without_retry(hass):
     coordinator = entry_with_native(hass)
     coordinator.set_native.side_effect = BleakError("Bluetooth GATT Error handle=12 error=133")
     await async_setup_native(hass)
-    with patch("custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()):
+    with patch(
+        "custom_components.hello_fairy_universal.native_service.async_stop_playlist", AsyncMock()
+    ):
         with pytest.raises(HomeAssistantError, match="Bluetooth GATT Error handle=12 error=133"):
             await hass.services.async_call(
                 DOMAIN,

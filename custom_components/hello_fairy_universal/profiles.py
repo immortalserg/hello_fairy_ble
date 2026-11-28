@@ -3,6 +3,7 @@
 Unknown products retain generic light controls. Native/DIY commands remain gated
 by their own existing verified-device checks; profiles do not authorize writes.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -26,8 +27,10 @@ UNKNOWN_PROFILE = ProductProfile(product_id="unknown", family="generic")
 # compatibility or matrix dimensions for other PIDs from product names alone.
 KNOWN_PROFILES: dict[str, ProductProfile] = {
     "25025": ProductProfile(
-        product_id="25025", family="curtain",
-        matrix_width=20, matrix_height=20,
+        product_id="25025",
+        family="curtain",
+        matrix_width=20,
+        matrix_height=20,
     ),
 }
 
@@ -43,11 +46,14 @@ def resolve_profile(device_info: Mapping[str, object] | None) -> ProductProfile:
 
     firmware = device_info.get("firmware")
     columns, rows = device_info.get("columns"), device_info.get("rows")
-    dimensions = (columns, rows) if (
-        type(columns) is int and type(rows) is int and columns > 0 and rows > 0
-    ) else None
+    dimensions = (
+        (columns, rows)
+        if (type(columns) is int and type(rows) is int and columns > 0 and rows > 0)
+        else None
+    )
     generic = ProductProfile(
-        product_id=str(model), family="generic",
+        product_id=str(model),
+        family="generic",
         reported_firmware=str(firmware) if firmware is not None else None,
         reported_dimensions=dimensions,
     )

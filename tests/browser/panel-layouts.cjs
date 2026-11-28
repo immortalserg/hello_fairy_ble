@@ -6,7 +6,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const assets = path.join(root, "custom_components/hello_fairy_universal/frontend");
+const assets = path.join(
+  root,
+  "custom_components/hello_fairy_universal/frontend",
+);
 const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-universal-studio-panel></hello-fairy-universal-studio-panel><script type="module">
 import '/panel.js';window.panel=document.querySelector('hello-fairy-universal-studio-panel');window.writes=[];window.wsRequests=[];window.deferNative=false;window.releaseNative=null;
 window.devices=[{name:'Left curtain',address:'AA:BB:CC:DD:EE:01',discovered:true,snapshot:{}},{name:'Right curtain',address:'AA:BB:CC:DD:EE:02',discovered:true,snapshot:{}}];

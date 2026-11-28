@@ -4,7 +4,6 @@ Generated with aurora@aurora-smart-home (ha-integration-dev skill)
 https://github.com/tonylofgren/aurora-smart-home
 """
 
-
 from .capability_policy import resolve_capabilities
 
 

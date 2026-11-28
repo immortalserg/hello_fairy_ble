@@ -6,7 +6,10 @@ const path = require("node:path");
 const http = require("node:http");
 const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "../..");
-const frontend = path.join(root, "custom_components/hello_fairy_universal/frontend");
+const frontend = path.join(
+  root,
+  "custom_components/hello_fairy_universal/frontend",
+);
 
 (async () => {
   const tools = await import(

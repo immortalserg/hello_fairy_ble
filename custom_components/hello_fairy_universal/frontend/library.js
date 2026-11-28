@@ -742,4 +742,7 @@ export class HelloFairyDesignLibrary extends HTMLElement {
   }
 }
 if (!customElements.get("hello-fairy-universal-design-library"))
-  customElements.define("hello-fairy-universal-design-library", HelloFairyDesignLibrary);
+  customElements.define(
+    "hello-fairy-universal-design-library",
+    HelloFairyDesignLibrary,
+  );

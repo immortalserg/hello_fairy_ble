@@ -12,7 +12,10 @@ from unittest.mock import patch
 import pytest
 import voluptuous as vol
 
-from custom_components.hello_fairy_universal.native_timers import build_clock_sync, build_timer_write
+from custom_components.hello_fairy_universal.native_timers import (
+    build_clock_sync,
+    build_timer_write,
+)
 from custom_components.hello_fairy_universal.pixel_protocol import build_packet
 
 from .conftest import INFO_PACKET

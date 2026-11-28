@@ -193,4 +193,7 @@ class NativeControls extends HTMLElement {
   }
 }
 if (!customElements.get("hello-fairy-universal-native-controls"))
-  customElements.define("hello-fairy-universal-native-controls", NativeControls);
+  customElements.define(
+    "hello-fairy-universal-native-controls",
+    NativeControls,
+  );

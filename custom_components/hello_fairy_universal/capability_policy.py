@@ -1,4 +1,5 @@
 """Conservative capability policy independent of Android category identifiers."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -17,8 +18,7 @@ def resolve_capabilities(info: Mapping[str, object] | None) -> CapabilityPolicy:
     if not info:
         return CapabilityPolicy()
     signature = tuple(
-        info.get(key)
-        for key in ("model", "firmware", "led_count", "columns", "rows", "diy_type")
+        info.get(key) for key in ("model", "firmware", "led_count", "columns", "rows", "diy_type")
     )
     verified = signature == ("25025", "4.6.0", 400, 20, 20, 3)
     return CapabilityPolicy(native_controls=verified, matrix_studio=verified)

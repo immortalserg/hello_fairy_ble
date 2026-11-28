@@ -1,4 +1,5 @@
 """Ensure a BLE controller belongs to at most one integration."""
+
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -52,9 +53,7 @@ async def test_universal_refuses_original_device_before_ble_connect(hass):
     )
     universal.add_to_hass(hass)
 
-    with patch(
-        "custom_components.hello_fairy_universal.HelloFairyCoordinator"
-    ) as coordinator:
+    with patch("custom_components.hello_fairy_universal.HelloFairyCoordinator") as coordinator:
         with pytest.raises(ConfigEntryNotReady, match="already configured"):
             await async_setup_entry(hass, universal)
         coordinator.assert_not_called()

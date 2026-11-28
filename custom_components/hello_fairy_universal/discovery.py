@@ -3,6 +3,7 @@
 Some controllers advertise a MAC-derived service UUID instead of the device name.
 Do not accept arbitrary devices solely because they share the 49535343 prefix.
 """
+
 from __future__ import annotations
 
 import re

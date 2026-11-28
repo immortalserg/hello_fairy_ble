@@ -560,9 +560,12 @@ async def test_prepare_diy_waits_for_cache_refresh_settle_and_uses_uncached_time
         patch.object(api, "_disconnect_transport_locked", AsyncMock(side_effect=fake_disconnect)),
         patch.object(api, "_verify_diy_device_locked", AsyncMock()),
         patch(
-            "custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock(side_effect=fake_sleep)
+            "custom_components.hello_fairy_universal.api.asyncio.sleep",
+            AsyncMock(side_effect=fake_sleep),
         ),
-        patch("custom_components.hello_fairy_universal.api.asyncio.timeout", side_effect=spy_timeout),
+        patch(
+            "custom_components.hello_fairy_universal.api.asyncio.timeout", side_effect=spy_timeout
+        ),
         patch("bleak_retry_connector.establish_connection", AsyncMock(side_effect=fake_establish)),
     ):
         await api._prepare_diy_locked()

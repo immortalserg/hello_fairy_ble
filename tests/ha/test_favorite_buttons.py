@@ -39,7 +39,8 @@ async def test_dynamic_favorites_owned_by_first_target(hass, hass_storage):
     entry.add_to_hass(hass)
     add = Mock()
     with patch(
-        "custom_components.hello_fairy_universal.button.Store.async_load", AsyncMock(return_value=None)
+        "custom_components.hello_fairy_universal.button.Store.async_load",
+        AsyncMock(return_value=None),
     ):
         await async_setup_entry(hass, entry, add)
     async_dispatcher_send(
@@ -70,7 +71,8 @@ async def test_malformed_library_does_not_break_standard_entry(hass, hass_storag
         "favorites": [None, {"design_id": [], "addresses": [None]}],
     }
     with patch(
-        "custom_components.hello_fairy_universal.button.Store.async_load", AsyncMock(return_value=bad)
+        "custom_components.hello_fairy_universal.button.Store.async_load",
+        AsyncMock(return_value=bad),
     ):
         await async_setup_entry(hass, entry, add)
     add.assert_not_called()

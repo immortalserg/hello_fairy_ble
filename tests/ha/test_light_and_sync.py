@@ -101,7 +101,9 @@ async def test_light_turn_on_brightness_when_off_waits_after_power_on(hass):
     coordinator.set_power.side_effect = power
     coordinator.set_brightness.side_effect = bright
 
-    with patch("custom_components.hello_fairy_universal.light.asyncio.sleep", side_effect=sleep_spy):
+    with patch(
+        "custom_components.hello_fairy_universal.light.asyncio.sleep", side_effect=sleep_spy
+    ):
         await light.async_turn_on(brightness=76)
 
     assert order == [("power", True), ("sleep", 0.1), ("brightness", 29)]
@@ -119,7 +121,8 @@ async def test_refresh_status_button_lifecycle_and_errors(hass, hass_storage):
 
     added = []
     with patch(
-        "custom_components.hello_fairy_universal.button.Store.async_load", AsyncMock(return_value=None)
+        "custom_components.hello_fairy_universal.button.Store.async_load",
+        AsyncMock(return_value=None),
     ):
         await button_async_setup_entry(hass, entry, added.extend)
 

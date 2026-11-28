@@ -263,7 +263,9 @@ export class HelloFairyStudioPanel extends HTMLElement {
     }
     if (!this._canvas) {
       this._$("editor").replaceChildren();
-      this._canvas = document.createElement("hello-fairy-universal-canvas-editor");
+      this._canvas = document.createElement(
+        "hello-fairy-universal-canvas-editor",
+      );
       this._$("editor").append(this._canvas);
     }
     const curtains = this._selected.map((a) =>
@@ -384,4 +386,7 @@ export class HelloFairyStudioPanel extends HTMLElement {
   }
 }
 if (!customElements.get("hello-fairy-universal-studio-panel"))
-  customElements.define("hello-fairy-universal-studio-panel", HelloFairyStudioPanel);
+  customElements.define(
+    "hello-fairy-universal-studio-panel",
+    HelloFairyStudioPanel,
+  );

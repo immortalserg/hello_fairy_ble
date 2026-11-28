@@ -41,9 +41,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_original_named_controllers(self):
         self.assertTrue(
-            discovery.matches_hello_fairy(
-                "Hello Fairy-Lights", "00:11:22:33:44:55", []
-            )
+            discovery.matches_hello_fairy("Hello Fairy-Lights", "00:11:22:33:44:55", [])
         )
 
     def test_standard_service(self):
@@ -95,9 +93,7 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(profile.verified_native_controls)
 
     def test_confirmed_dimensions(self):
-        profile = profiles.resolve_profile(
-            {"model": "25025", "columns": 20, "rows": 20}
-        )
+        profile = profiles.resolve_profile({"model": "25025", "columns": 20, "rows": 20})
         self.assertEqual(
             (profile.family, profile.matrix_width, profile.matrix_height),
             ("curtain", 20, 20),
@@ -105,9 +101,7 @@ class ProfileTests(unittest.TestCase):
         self.assertFalse(profile.verified_native_controls)
 
     def test_conflicting_dimensions(self):
-        profile = profiles.resolve_profile(
-            {"model": "25025", "columns": 10, "rows": 20}
-        )
+        profile = profiles.resolve_profile({"model": "25025", "columns": 10, "rows": 20})
         self.assertEqual(profile.family, "generic")
 
 

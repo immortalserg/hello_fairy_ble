@@ -1138,11 +1138,15 @@ export class HelloFairyCurtainStudio extends HTMLElement {
     this._updateButtons();
     try {
       for (const c of this._config.curtains)
-        await this._hass.callService("hello_fairy_universal", "set_diy_playback", {
-          address: c.address,
-          kind: this._designKind,
-          ...this._settings[this._designKind],
-        });
+        await this._hass.callService(
+          "hello_fairy_universal",
+          "set_diy_playback",
+          {
+            address: c.address,
+            kind: this._designKind,
+            ...this._settings[this._designKind],
+          },
+        );
       this._message(
         "Playback settings sent. Check movement and speed on the curtains.",
         "success",
@@ -1168,11 +1172,15 @@ export class HelloFairyCurtainStudio extends HTMLElement {
       settings.speed !== 100 ||
       settings.brightness !== 100
     )
-      await this._hass.callService("hello_fairy_universal", "set_diy_playback", {
-        address: curtain.address,
-        kind,
-        ...settings,
-      });
+      await this._hass.callService(
+        "hello_fairy_universal",
+        "set_diy_playback",
+        {
+          address: curtain.address,
+          kind,
+          ...settings,
+        },
+      );
   }
   _storeAnimationFrame(index) {
     if (this._busy || this._loading) return;
@@ -1296,4 +1304,7 @@ export class HelloFairyCurtainStudio extends HTMLElement {
 }
 
 if (!customElements.get("hello-fairy-universal-canvas-editor"))
-  customElements.define("hello-fairy-universal-canvas-editor", HelloFairyCurtainStudio);
+  customElements.define(
+    "hello-fairy-universal-canvas-editor",
+    HelloFairyCurtainStudio,
+  );
