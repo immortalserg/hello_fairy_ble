@@ -65,7 +65,7 @@ class DeviceStatus extends HTMLElement {
     if (!this._hass) return;
     try {
       const result = await this._hass.callWS({
-        type: "hello_fairy_ble/studio/devices",
+        type: "hello_fairy_universal/studio/devices",
       });
       this._devices = this._devices.map((d) => ({
         ...d,
@@ -93,7 +93,7 @@ class DeviceStatus extends HTMLElement {
       for (const d of this._devices) {
         try {
           d.snapshot = await this._hass.callWS({
-            type: "hello_fairy_ble/studio/read_status",
+            type: "hello_fairy_universal/studio/read_status",
             address: d.address,
           });
         } catch (e) {
@@ -150,5 +150,5 @@ class DeviceStatus extends HTMLElement {
     }
   }
 }
-if (!customElements.get("hello-fairy-device-status"))
-  customElements.define("hello-fairy-device-status", DeviceStatus);
+if (!customElements.get("hello-fairy-universal-device-status"))
+  customElements.define("hello-fairy-universal-device-status", DeviceStatus);

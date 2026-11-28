@@ -84,7 +84,7 @@ class NativeControls extends HTMLElement {
     this._render();
     try {
       const result = await this._hass.callWS({
-        type: "hello_fairy_ble/studio/native",
+        type: "hello_fairy_universal/studio/native",
         address: this._address,
         action,
         payload,
@@ -192,5 +192,5 @@ class NativeControls extends HTMLElement {
     }));
   }
 }
-if (!customElements.get("hello-fairy-native-controls"))
-  customElements.define("hello-fairy-native-controls", NativeControls);
+if (!customElements.get("hello-fairy-universal-native-controls"))
+  customElements.define("hello-fairy-universal-native-controls", NativeControls);
