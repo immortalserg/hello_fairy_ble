@@ -192,6 +192,7 @@ class HelloFairyAPI(NativeControls):
         *,
         connection_pool: HelloFairyConnectionPool | None = None,
         ble_device_callback: Callable[[], BLEDevice | None] | None = None,
+        ownership_conflict: Callable[[], bool] | None = None,
     ) -> None:
         """Initialize Hello Fairy API.
 
@@ -200,9 +201,11 @@ class HelloFairyAPI(NativeControls):
             update_callback: Callback function for device state updates
             connection_pool: Optional shared BLE connection slot pool
             ble_device_callback: Optional callback returning the best connectable BLEDevice
+            ownership_conflict: Callback when the original integration owns this MAC
         """
         self._ble_device = ble_device
         self._ble_device_callback = ble_device_callback
+        self._ownership_conflict = ownership_conflict
         self._client: BleakClient | None = None
         self._diy_transfer_client: BleakClient | None = None
         self._verified_diy_client: BleakClient | None = None
@@ -311,8 +314,17 @@ class HelloFairyAPI(NativeControls):
                 self._ble_device = fresh
         return self._ble_device
 
+    def _assert_exclusive_ownership(self) -> None:
+        """Do not send BLE writes if the original integration later claims this MAC."""
+        if self._ownership_conflict is not None and self._ownership_conflict():
+            raise ConnectionError(
+                "The original Hello Fairy integration also owns this Bluetooth controller; "
+                "remove the device from one integration before sending commands"
+            )
+
     async def _ensure_connected(self) -> None:
         """Ensure we have a connected BLE client."""
+        self._assert_exclusive_ownership()
         if self._refresh_ble_device() is None:
             raise ConnectionError("Hello Fairy device has not been discovered yet")
         if self._client is None or not self._client.is_connected:
@@ -497,6 +509,7 @@ class HelloFairyAPI(NativeControls):
 
     async def _write_packet_locked(self, packet: bytes, *, expect_ack: bool = False) -> None:
         """Write one already-framed packet while caller holds _command_lock."""
+        self._assert_exclusive_ownership()
         if self._diy_transfer_client is not None:
             if self._client is not self._diy_transfer_client or not self._client.is_connected:
                 raise ConnectionError(
