@@ -21,6 +21,7 @@ jobs:
       - run: pip install pytest-homeassistant-custom-component==${{ matrix.plugin }} ruff==0.15.14
       - run: python tests/install_dependencies.py
       - run: ruff check --no-cache . && ruff format --check --no-cache .
+      - run: python -m unittest discover -s tests/unit -v
       - run: pytest tests/ha -q
   browser:
     runs-on: ubuntu-latest
