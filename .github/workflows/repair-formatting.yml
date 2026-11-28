@@ -1,0 +1,51 @@
+name: Repair formatting once
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repair-formatting.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Format Python and frontend files
+        run: |
+          npm ci
+          pip install ruff==0.15.14
+          npx prettier --write "custom_components/hello_fairy_universal/frontend/*.js" "tests/browser/*.cjs"
+          ruff check --fix --no-cache .
+          ruff format --no-cache .
+          npm run format:check
+          ruff check --no-cache .
+          ruff format --check --no-cache .
+      - name: Commit style-only repairs
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add custom_components/hello_fairy_universal tests
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Fix Python and JavaScript formatting for CI"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Test repaired main branch
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tests.yaml --ref main
