@@ -1,28 +1,29 @@
 {
-    "config": {
-        "step": {
-            "user": {
-                "title": "Configuración Hello Fairy BLE",
-                "description": "Selecciona uno de los dispositivos Hello Fairy encontrados.",
-                "data": {
-                    "address": "Dispositivo"
-                }
-            },
-            "bluetooth_confirm": {
-                "title": "Configuración Dispositivo Hello Fairy",
-                "description": "Configurar luz Hello Fairy: {name} ({address})"
-            }
-        },
-        "abort": {
-            "already_configured": "El dispositivo ya está configurado",
-            "no_devices_found": "No se encontraron dispositivos Hello Fairy"
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configuración Hello Fairy BLE",
+        "description": "Selecciona uno de los dispositivos Hello Fairy encontrados.",
+        "data": {
+          "address": "Dispositivo"
         }
+      },
+      "bluetooth_confirm": {
+        "title": "Configuración Dispositivo Hello Fairy",
+        "description": "Configurar luz Hello Fairy: {name} ({address})"
+      }
     },
-    "entity": {
-        "button": {
-            "refresh_status": {
-                "name": "Actualizar estado"
-            }
-        }
+    "abort": {
+      "already_configured": "El dispositivo ya está configurado",
+      "no_devices_found": "No se encontraron dispositivos Hello Fairy",
+      "already_configured_in_original": "Este dispositivo Bluetooth ya está configurado en la integración original Hello Fairy. Elimínalo allí antes de añadirlo aquí."
     }
+  },
+  "entity": {
+    "button": {
+      "refresh_status": {
+        "name": "Actualizar estado"
+      }
+    }
+  }
 }
