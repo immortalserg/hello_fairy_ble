@@ -1,0 +1,27 @@
+name: Publish Universal release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-universal-release.yml'
+      - 'custom_components/hello_fairy_universal/manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish version from manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version=$(jq -r .version custom_components/hello_fairy_universal/manifest.json)
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists"
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Hello Fairy Universal BLE $version" --notes "Independent Home Assistant integration for Hello Fairy BLE, including Curtain Light 400 LED (20x20). Hardware validation pending. Do not configure the same controller in both integrations."
