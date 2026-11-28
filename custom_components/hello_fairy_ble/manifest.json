@@ -5,10 +5,14 @@
     {
       "local_name": "Hello Fairy-*",
       "connectable": true
+    },
+    {
+      "service_uuid": "49535343-fe7d-4ae5-8fa9-9fafd205e455",
+      "connectable": true
     }
   ],
   "codeowners": [
-    "@nzrutman"
+    "@immortalserg"
   ],
   "config_flow": true,
   "dependencies": [
@@ -18,10 +22,10 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/nzrutman/hello_fairy_ble",
+  "documentation": "https://github.com/immortalserg/hello_fairy_ble",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/nzrutman/hello_fairy_ble/issues",
+  "issue_tracker": "https://github.com/immortalserg/hello_fairy_ble/issues",
   "requirements": [],
   "version": "2.1.0"
 }
