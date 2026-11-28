@@ -11,13 +11,13 @@ import types
 import unittest
 from pathlib import Path
 
-COMPONENT = Path(__file__).resolve().parents[2] / "custom_components" / "hello_fairy_ble"
-package = types.ModuleType("hello_fairy_ble")
+COMPONENT = Path(__file__).resolve().parents[2] / "custom_components" / "hello_fairy_universal"
+package = types.ModuleType("hello_fairy_universal")
 package.__path__ = [str(COMPONENT)]
-sys.modules.setdefault("hello_fairy_ble", package)
+sys.modules.setdefault("hello_fairy_universal", package)
 
-discovery = importlib.import_module("hello_fairy_ble.discovery")
-profiles = importlib.import_module("hello_fairy_ble.profiles")
+discovery = importlib.import_module("hello_fairy_universal.discovery")
+profiles = importlib.import_module("hello_fairy_universal.profiles")
 
 
 class DiscoveryTests(unittest.TestCase):
