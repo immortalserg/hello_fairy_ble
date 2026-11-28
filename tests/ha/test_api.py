@@ -10,14 +10,14 @@ import pytest
 from bleak import BleakError
 from bleak.backends.device import BLEDevice
 
-from custom_components.hello_fairy_ble.api import (
+from custom_components.hello_fairy_universal.api import (
     CACHE_REFRESH_SETTLE_DELAY,
     UNCACHED_CONNECT_TIMEOUT,
     HelloFairyAPI,
     HelloFairyConnectionPool,
 )
-from custom_components.hello_fairy_ble.diy_controls import decode_device_info, decode_status
-from custom_components.hello_fairy_ble.pixel_protocol import build_packet, validate_color_byte
+from custom_components.hello_fairy_universal.diy_controls import decode_device_info, decode_status
+from custom_components.hello_fairy_universal.pixel_protocol import build_packet, validate_color_byte
 
 from .conftest import CAPABILITIES, INFO_PACKET, STATUS_PACKET
 
@@ -88,7 +88,7 @@ async def test_capabilities_missing_fail_before_diy(api, client):
     client.write_gatt_char.side_effect = None
     original = asyncio.wait_for
     with patch(
-        "custom_components.hello_fairy_ble.api.asyncio.wait_for",
+        "custom_components.hello_fairy_universal.api.asyncio.wait_for",
         lambda coro, timeout: original(coro, timeout=0.001),
     ):
         with pytest.raises(RuntimeError, match="capabilities"):
@@ -104,7 +104,7 @@ async def test_mtu_rejection_no_device_writes(api, verified):
 
 
 async def test_static_and_two_picture_sequences_are_preserved(api, verified):
-    with patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()):
+    with patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()):
         await api.set_frame([0] * 400)
         first = [c.args[1] for c in verified.write_gatt_char.await_args_list]
         verified.write_gatt_char.reset_mock()
@@ -125,7 +125,7 @@ async def test_partial_frame_no_reconnect_or_finalization(api, verified):
 
     verified.write_gatt_char.side_effect = write
     with (
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
         patch("bleak_retry_connector.establish_connection", AsyncMock()) as connect,
     ):
         with pytest.raises(BleakError):
@@ -137,7 +137,7 @@ async def test_partial_frame_no_reconnect_or_finalization(api, verified):
 
 async def test_native_settings_do_not_upload_frames(api, verified):
     api._last_upload = {"kind": "animation"}
-    with patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()):
+    with patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()):
         await api.set_diy_playback("animation", "breathe", 30, 75)
     assert [c.args[1].hex() for c in verified.write_gatt_char.await_args_list] == [
         "aad004014b1e02ea",
@@ -171,7 +171,7 @@ async def test_notify_retry_cleans_before_replacement(api, client):
         patch(
             "bleak_retry_connector.establish_connection", AsyncMock(side_effect=acquire)
         ) as establish,
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
     ):
         await api._connect()
     assert establish.await_count == 2
@@ -186,7 +186,7 @@ async def test_three_setup_failures_stop_without_writes(api, client):
         patch(
             "bleak_retry_connector.establish_connection", AsyncMock(return_value=client)
         ) as establish,
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
     ):
         with pytest.raises(ConnectionError, match="3 attempts"):
             await api._connect()
@@ -261,7 +261,7 @@ async def test_bluez_acquire_mtu_unblocks_fresh_diy_and_caches_once(api):
     api.state = True
     with (
         patch("bleak_retry_connector.establish_connection", AsyncMock(return_value=fresh)),
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
     ):
         await api.set_frame([0] * 400)
         fresh_backend._acquire_mtu.assert_awaited_once()
@@ -279,7 +279,7 @@ async def test_bluez_acquire_mtu_reused_verified_client(api):
     api._info_client = bluez_client
     api._device_info = CAPABILITIES.copy()
     assert bluez_client.mtu_size == 23
-    with patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()):
+    with patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()):
         await api.set_frame([0] * 400)
     backend._acquire_mtu.assert_awaited_once()
     assert bluez_client.mtu_size == 512
@@ -517,7 +517,7 @@ async def test_connection_pool_releases_connecting_slot_on_connect_failure():
 
     with (
         patch("bleak_retry_connector.establish_connection", AsyncMock(side_effect=flaky_establish)),
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
     ):
         with pytest.raises(ConnectionError, match="3 attempts"):
             await c1._connect()
@@ -560,9 +560,9 @@ async def test_prepare_diy_waits_for_cache_refresh_settle_and_uses_uncached_time
         patch.object(api, "_disconnect_transport_locked", AsyncMock(side_effect=fake_disconnect)),
         patch.object(api, "_verify_diy_device_locked", AsyncMock()),
         patch(
-            "custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock(side_effect=fake_sleep)
+            "custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock(side_effect=fake_sleep)
         ),
-        patch("custom_components.hello_fairy_ble.api.asyncio.timeout", side_effect=spy_timeout),
+        patch("custom_components.hello_fairy_universal.api.asyncio.timeout", side_effect=spy_timeout),
         patch("bleak_retry_connector.establish_connection", AsyncMock(side_effect=fake_establish)),
     ):
         await api._prepare_diy_locked()
@@ -594,7 +594,7 @@ async def test_connect_timeout_formats_non_empty_error(api):
             "bleak_retry_connector.establish_connection",
             AsyncMock(side_effect=TimeoutError()),
         ),
-        patch("custom_components.hello_fairy_ble.api.asyncio.sleep", AsyncMock()),
+        patch("custom_components.hello_fairy_universal.api.asyncio.sleep", AsyncMock()),
     ):
         with pytest.raises(ConnectionError, match="3 attempts.*TimeoutError"):
             await api._connect()

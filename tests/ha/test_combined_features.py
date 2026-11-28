@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from custom_components.hello_fairy_ble.library import StudioLibrary
-from custom_components.hello_fairy_ble.rendering import render_pages
+from custom_components.hello_fairy_universal.library import StudioLibrary
+from custom_components.hello_fairy_universal.rendering import render_pages
 
 from .conftest import ADDRESS
 from .test_library import curtain, design

@@ -12,9 +12,9 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components import hello_fairy_ble as integration
-from custom_components.hello_fairy_ble.const import DOMAIN
-from custom_components.hello_fairy_ble.coordinator import HelloFairyCoordinator
+from custom_components import hello_fairy_universal as integration
+from custom_components.hello_fairy_universal.const import DOMAIN
+from custom_components.hello_fairy_universal.coordinator import HelloFairyCoordinator
 
 from .conftest import ADDRESS
 
@@ -35,11 +35,11 @@ def entry(hass):
 async def test_no_radio_at_startup_and_actual_coordinator(hass, entry):
     with (
         patch(
-            "custom_components.hello_fairy_ble.coordinator.bluetooth.async_ble_device_from_address",
+            "custom_components.hello_fairy_universal.coordinator.bluetooth.async_ble_device_from_address",
             return_value=None,
         ),
         patch(
-            "custom_components.hello_fairy_ble.coordinator.bluetooth.async_register_callback",
+            "custom_components.hello_fairy_universal.coordinator.bluetooth.async_register_callback",
             return_value=Mock(),
         ),
         patch("bleak_retry_connector.establish_connection", AsyncMock()) as connect,
@@ -217,7 +217,7 @@ async def test_real_playback_schema_and_handler(hass, kind, movement):
     ],
 )
 async def test_invalid_service_preserves_running_playlist(hass, hass_storage, service, payload):
-    from custom_components.hello_fairy_ble.library import async_setup_library
+    from custom_components.hello_fairy_universal.library import async_setup_library
 
     from .test_library import curtain, saved
 
@@ -265,7 +265,7 @@ async def test_invalid_service_preserves_running_playlist(hass, hass_storage, se
 
 
 async def test_valid_service_stops_playlist_before_manual_write(hass, hass_storage):
-    from custom_components.hello_fairy_ble.library import async_setup_library
+    from custom_components.hello_fairy_universal.library import async_setup_library
 
     from .test_library import curtain, saved
 

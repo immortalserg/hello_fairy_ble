@@ -8,12 +8,12 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.hello_fairy_ble.button import (
+from custom_components.hello_fairy_universal.button import (
     LIBRARY_SIGNAL,
     FavoriteDesignButton,
     async_setup_entry,
 )
-from custom_components.hello_fairy_ble.const import DOMAIN
+from custom_components.hello_fairy_universal.const import DOMAIN
 
 from .conftest import ADDRESS
 
@@ -29,7 +29,7 @@ async def test_favorite_button_uses_stored_layout(hass):
     button.hass = hass
     await button.async_press()
     assert calls == [{"design_id": "heart", "addresses": [ADDRESS, "AA:BB:CC:DD:EE:02"]}]
-    assert button.unique_id == "hello_fairy_ble_favorite_heart_aabbccddee01"
+    assert button.unique_id == "hello_fairy_universal_favorite_heart_aabbccddee01"
 
 
 async def test_dynamic_favorites_owned_by_first_target(hass, hass_storage):
@@ -39,7 +39,7 @@ async def test_dynamic_favorites_owned_by_first_target(hass, hass_storage):
     entry.add_to_hass(hass)
     add = Mock()
     with patch(
-        "custom_components.hello_fairy_ble.button.Store.async_load", AsyncMock(return_value=None)
+        "custom_components.hello_fairy_universal.button.Store.async_load", AsyncMock(return_value=None)
     ):
         await async_setup_entry(hass, entry, add)
     async_dispatcher_send(
@@ -70,7 +70,7 @@ async def test_malformed_library_does_not_break_standard_entry(hass, hass_storag
         "favorites": [None, {"design_id": [], "addresses": [None]}],
     }
     with patch(
-        "custom_components.hello_fairy_ble.button.Store.async_load", AsyncMock(return_value=bad)
+        "custom_components.hello_fairy_universal.button.Store.async_load", AsyncMock(return_value=bad)
     ):
         await async_setup_entry(hass, entry, add)
     add.assert_not_called()
