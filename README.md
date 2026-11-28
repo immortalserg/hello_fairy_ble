@@ -208,3 +208,7 @@ This fork builds on the original [nzrutman/hello_fairy_ble](https://github.com/n
 ## License
 
 This project is provided as-is for personal use. Please respect the original device manufacturer's terms of service.
+
+## Лицензия
+
+Данный проект предоставляется «как есть» для личного использования. Пожалуйста, соблюдайте условия обслуживания производителя оригинального устройства.
