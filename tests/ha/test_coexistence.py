@@ -1,7 +1,8 @@
 """Ensure a BLE controller belongs to at most one integration."""
 from __future__ import annotations
 
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.exceptions import ConfigEntryNotReady
@@ -76,3 +77,26 @@ async def test_later_original_claim_blocks_even_existing_universal_api(hass):
 
     with pytest.raises(ConnectionError, match="also owns this Bluetooth controller"):
         await api._write_packet_locked(bytes.fromhex("aa020101ae"))
+
+
+async def test_later_original_claim_releases_existing_ble_link(hass):
+    api = HelloFairyAPI(
+        None,
+        lambda: None,
+        ownership_conflict=lambda: controlled_by_original(hass, ADDRESS),
+    )
+    client = SimpleNamespace(is_connected=True, disconnect=AsyncMock())
+    api._client = client
+    original = MockConfigEntry(
+        domain="hello_fairy_ble",
+        title="Original Hello Fairy",
+        unique_id=ADDRESS,
+        data={"address": ADDRESS},
+    )
+    original.add_to_hass(hass)
+
+    with pytest.raises(ConnectionError, match="also owns this Bluetooth controller"):
+        await api._write_packet_locked(bytes.fromhex("aa020101ae"))
+
+    client.disconnect.assert_awaited_once()
+    assert api._client is None
