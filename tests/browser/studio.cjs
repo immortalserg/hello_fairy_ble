@@ -6,8 +6,8 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict"),
   path = require("node:path");
 const root = path.resolve(__dirname, "../.."),
-  assets = path.join(root, "custom_components/hello_fairy_ble/frontend");
-const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;font-family:system-ui}</style></head><body><hello-fairy-studio-panel></hello-fairy-studio-panel><script type="module">import '/panel.js';window.panel=document.querySelector('hello-fairy-studio-panel');window.libraryData={designs:[],playlist:{items:[],loop:false},status:{state:'stopped',message:'Playlist stopped'}};window.libraryCalls=[];window.calls=[];window.requests=[];window.delay=0;window.failStatus=false;window.failSend=false;window.devices=[{name:'Left curtain',address:'AA:BB:CC:DD:EE:01',discovered:true,snapshot:{reported:null,last_upload:null,pixel_readback:false}},{name:'Right curtain',address:'AA:BB:CC:DD:EE:02',discovered:true,snapshot:{reported:null,last_upload:null,pixel_readback:false}}];window.hass={user:{id:'test-admin'},services:{hello_fairy_ble:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callWS:async r=>{requests.push(r);if(r.type==='hello_fairy_ble/studio/library'){
+  assets = path.join(root, "custom_components/hello_fairy_universal/frontend");
+const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;font-family:system-ui}</style></head><body><hello-fairy-universal-studio-panel></hello-fairy-universal-studio-panel><script type="module">import '/panel.js';window.panel=document.querySelector('hello-fairy-universal-studio-panel');window.libraryData={designs:[],playlist:{items:[],loop:false},status:{state:'stopped',message:'Playlist stopped'}};window.libraryCalls=[];window.calls=[];window.requests=[];window.delay=0;window.failStatus=false;window.failSend=false;window.devices=[{name:'Left curtain',address:'AA:BB:CC:DD:EE:01',discovered:true,snapshot:{reported:null,last_upload:null,pixel_readback:false}},{name:'Right curtain',address:'AA:BB:CC:DD:EE:02',discovered:true,snapshot:{reported:null,last_upload:null,pixel_readback:false}}];window.hass={user:{id:'test-admin'},services:{hello_fairy_universal:{set_frame:{},set_two_picture_animation:{},set_diy_playback:{}}},callWS:async r=>{requests.push(r);if(r.type==='hello_fairy_universal/studio/library'){
   libraryCalls.push(r);const p=r.payload||{};
   if(r.action==='save_design'){const d={id:p.design_id||String(libraryData.designs.length+1),name:p.name,design:p.design};const i=libraryData.designs.findIndex(x=>x.id===d.id);if(i>=0)libraryData.designs[i]=d;else libraryData.designs.push(d);}
   if(r.action==='save_playlist'){if(p.playlist.items.some(i=>!Number.isInteger(i.seconds)||i.seconds<10))throw new Error('Each design must play for at least 10 seconds');libraryData.playlist=structuredClone(p.playlist);}
@@ -15,7 +15,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
   if(r.action==='start')libraryData.status={state:'holding',index:0,total:libraryData.playlist.items.length,message:'Last transmitted: saved design — physical display unconfirmed'};
   if(r.action==='stop')libraryData.status={state:'stopped',message:'Playlist stopped; last design remains'};
   return structuredClone(r.action==='status'?{status:libraryData.status}:libraryData);
-}if(r.type==='hello_fairy_ble/studio/devices')return {version:'2.1.0',curtains:devices};if(r.type==='hello_fairy_ble/studio/read_status'){if(failStatus)throw new Error('No fresh report');const d=devices.find(d=>d.address===r.address);d.snapshot.reported={source:'device_notification',power:true,mode:2,scene:201,brightness_percent:100,received_at:new Date().toISOString()};return d.snapshot;}throw new Error('Unexpected WS');},callService:async(...args)=>{calls.push(args);if(delay)await new Promise(r=>setTimeout(r,delay));if(failSend)throw new Error('Simulated write failure');const [domain,action,p]=args,d=devices.find(d=>d.address===p.address);if(action==='set_frame')d.snapshot.last_upload={kind:'picture',frames:[p.pixels],sent_at:new Date().toISOString(),source:'last_upload'};if(action==='set_two_picture_animation')d.snapshot.last_upload={kind:'animation',frames:p.frames,sent_at:new Date().toISOString(),source:'last_upload'};if(action==='set_diy_playback')d.snapshot.last_playback={...p,source:'last_command'};}};panel.hass=hass;</script></body></html>`;
+}if(r.type==='hello_fairy_universal/studio/devices')return {version:'2.1.0',curtains:devices};if(r.type==='hello_fairy_universal/studio/read_status'){if(failStatus)throw new Error('No fresh report');const d=devices.find(d=>d.address===r.address);d.snapshot.reported={source:'device_notification',power:true,mode:2,scene:201,brightness_percent:100,received_at:new Date().toISOString()};return d.snapshot;}throw new Error('Unexpected WS');},callService:async(...args)=>{calls.push(args);if(delay)await new Promise(r=>setTimeout(r,delay));if(failSend)throw new Error('Simulated write failure');const [domain,action,p]=args,d=devices.find(d=>d.address===p.address);if(action==='set_frame')d.snapshot.last_upload={kind:'picture',frames:[p.pixels],sent_at:new Date().toISOString(),source:'last_upload'};if(action==='set_two_picture_animation')d.snapshot.last_upload={kind:'animation',frames:p.frames,sent_at:new Date().toISOString(),source:'last_upload'};if(action==='set_diy_playback')d.snapshot.last_playback={...p,source:'last_command'};}};panel.hass=hass;</script></body></html>`;
 const server = http.createServer((req, res) => {
   const name = req.url.split("?")[0];
   if (
@@ -54,9 +54,9 @@ async function check(name, fn) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:" + server.address().port);
   await page.waitForFunction(() => panel._canvas?._pixels?.length === 400);
-  const p = page.locator("hello-fairy-studio-panel"),
-    e = p.locator("hello-fairy-canvas-editor"),
-    status = p.locator("hello-fairy-device-status");
+  const p = page.locator("hello-fairy-universal-studio-panel"),
+    e = p.locator("hello-fairy-universal-canvas-editor"),
+    status = p.locator("hello-fairy-universal-device-status");
   await check(
     "Opening Studio does not issue a BLE status query or any control writes",
     async () => {
@@ -415,7 +415,7 @@ async function check(name, fn) {
     },
   );
 
-  const lib = p.locator("hello-fairy-design-library");
+  const lib = p.locator("hello-fairy-universal-design-library");
   await check(
     "Named two-picture designs save in HA without sending to curtains",
     async () => {

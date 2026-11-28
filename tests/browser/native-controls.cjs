@@ -8,10 +8,10 @@ const path = require("node:path");
 const http = require("node:http");
 const asset = path.resolve(
   __dirname,
-  "../../custom_components/hello_fairy_ble/frontend/native-controls.js",
+  "../../custom_components/hello_fairy_universal/frontend/native-controls.js",
 );
-const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-native-controls></hello-fairy-native-controls><script type="module">
-import '/native-controls.js';window.control=document.querySelector('hello-fairy-native-controls');window.requests=[];window.fail=false;window.events=[];
+const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style><hello-fairy-universal-native-controls></hello-fairy-universal-native-controls><script type="module">
+import '/native-controls.js';window.control=document.querySelector('hello-fairy-universal-native-controls');window.requests=[];window.fail=false;window.events=[];
 window.devices=[{address:'AA:BB:CC:DD:EE:01',name:'Left curtain',snapshot:{native:{}}},{address:'AA:BB:CC:DD:EE:02',name:'Right curtain',snapshot:{native:{profile_verified:true,music_supported:false,scene_speed_supported:false,timers_supported:false}}}];
 control.addEventListener('studio-busy',e=>events.push(e.detail.busy));
 control.hass={callWS:async request=>{requests.push(structuredClone(request));if(fail)throw new Error('Device connection failed');return {native:{profile_verified:true,music_supported:true,scene_speed_supported:true,timers_supported:true}};}};control.devices=devices;
@@ -42,7 +42,7 @@ async function check(name, fn) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("http://127.0.0.1:" + server.address().port);
-  const ui = page.locator("hello-fairy-native-controls");
+  const ui = page.locator("hello-fairy-universal-native-controls");
   await page.waitForFunction(() =>
     control.shadowRoot.querySelector("#inspect"),
   );
@@ -61,7 +61,7 @@ async function check(name, fn) {
       await ui.locator("#inspect").click();
       await page.waitForFunction(() => !control._busy);
       assert.deepEqual(await page.evaluate(() => requests[0]), {
-        type: "hello_fairy_ble/studio/native",
+        type: "hello_fairy_universal/studio/native",
         address: "AA:BB:CC:DD:EE:01",
         action: "inspect",
         payload: {},
@@ -78,7 +78,7 @@ async function check(name, fn) {
       await ui.locator("#music button").click();
       await page.waitForFunction(() => !control._busy);
       assert.deepEqual(await page.evaluate(() => requests[1]), {
-        type: "hello_fairy_ble/studio/native",
+        type: "hello_fairy_universal/studio/native",
         address: "AA:BB:CC:DD:EE:01",
         action: "music",
         payload: {
