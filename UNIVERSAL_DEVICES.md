@@ -1,4 +1,4 @@
-# Universal Hello Fairy discovery and product profiles
+# Universal Hello Fairy discovery, product profiles and coexistence
 
 This fork aims to support multiple Hello Fairy controller families without
 changing the existing 2.1.0 Curtain Studio BLE write protocol.
@@ -43,3 +43,23 @@ python -m unittest discover -s tests/unit -v
 Next milestones: confirm product metadata and scene tables from the supplied
 Android APK, expand the registry with evidence, then expose dynamic entities
 per confirmed feature.
+
+## Independent installation
+
+This fork deliberately uses the Home Assistant domain `hello_fairy_universal`,
+while the original project keeps `hello_fairy_ble`. Their Python folders,
+service names, WebSocket message types, sidebar URLs, HTTP static paths,
+frontend custom elements, library storage keys and BLE connection pools are
+independent. They may be installed together using HACS custom repositories.
+
+**Do not add the same Bluetooth MAC address to both integrations.** The fork
+blocks discovery, initial setup and restart when the original integration
+already owns the address. It cannot modify or constrain upstream code, so
+users must also avoid subsequently assigning Universal-owned devices to
+original. This distinction matters because simultaneous BLE GATT commands to
+one controller can conflict even when Home Assistant entities have distinct
+namespaces.
+
+The fork does not migrate previously configured original integration devices,
+entities or stored designs automatically. Original controls continue working
+under their original domain.
