@@ -74,3 +74,27 @@ def resolve_profile(device_info: Mapping[str, object] | None) -> ProductProfile:
         reported_firmware=generic.reported_firmware,
         reported_dimensions=generic.reported_dimensions,
     )
+
+
+def model_label(info: Mapping[str, object] | None) -> str:
+    """Describe reported hardware without guessing its physical form."""
+    profile = resolve_profile(info)
+    if profile.family == "curtain" and profile.reported_dimensions == (20, 20):
+        if info and info.get("led_count") == 400:
+            return "Curtain Light 400 LED (20×20)"
+    if profile.reported_dimensions:
+        width, height = profile.reported_dimensions
+        return f"BLE Lights {profile.product_id} ({width}×{height})"
+    if profile.product_id != "unknown":
+        return f"BLE Lights {profile.product_id}"
+    return "BLE Fairy Lights"
+
+
+def effect_presets(info: Mapping[str, object] | None) -> dict[str, int]:
+    """Expose all legacy curtain slots, without inventing unverified scene names."""
+    from .const import EFFECT_PRESETS
+
+    if model_label(info) != "Curtain Light 400 LED (20×20)":
+        return dict(EFFECT_PRESETS)
+    names = {number: name for name, number in EFFECT_PRESETS.items()}
+    return {names.get(number, f"Preset {number:02d}"): number for number in range(1, 59)}

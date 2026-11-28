@@ -43,6 +43,7 @@ from .const import (
 )
 from .diy_controls import build_playback_commands, decode_device_info, decode_status
 from .native import NativeControls
+from .profiles import effect_presets
 from .native_capabilities import decode_extensions
 from .native_effects import decode_music_status
 from .pixel_protocol import (
@@ -581,7 +582,9 @@ class HelloFairyAPI(NativeControls):
             self._device_info = info
             self._native_extensions = decode_extensions(bytes(data))
             self._info_client = self._client
+            self.available_effects = list(effect_presets(info))
             self._info_event.set()
+            self._update_callback()
             return
         info = self._device_info or {}
         curtain_units = self._info_client is self._client and (
@@ -752,8 +755,9 @@ class HelloFairyAPI(NativeControls):
 
     async def set_effect(self, effect_name: str, *, brightness: int | None = None):
         """Set effect by name."""
-        if effect_name in EFFECT_PRESETS:
-            await self.set_preset(EFFECT_PRESETS[effect_name], brightness=brightness)
+        presets = effect_presets(self._device_info)
+        if effect_name in presets:
+            await self.set_preset(presets[effect_name], brightness=brightness)
         else:
             _LOGGER.warning("Unknown effect: %s", effect_name)
 
@@ -1181,7 +1185,7 @@ class HelloFairyAPI(NativeControls):
 
     def get_available_effects(self) -> list:
         """Get list of available effects."""
-        return list(EFFECT_PRESETS.keys())
+        return list(effect_presets(self._device_info))
 
     async def disconnect(self) -> None:
         """Disconnect from the device."""

@@ -50,7 +50,6 @@ class HelloFairyPresetNumber(CoordinatorEntity[HelloFairyCoordinator], NumberEnt
             "identifiers": {(DOMAIN, coordinator.device_address)},
             "name": coordinator.device_name,
             "manufacturer": "Hello Fairy",
-            "model": "BLE Fairy Lights",
             "connections": {("bluetooth", coordinator.device_address)},
         }
 

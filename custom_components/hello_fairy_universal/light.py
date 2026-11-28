@@ -15,13 +15,15 @@ from homeassistant.components.light import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, EFFECT_PRESETS
+from .const import DOMAIN
 from .coordinator import HelloFairyCoordinator
 from .library import async_stop_playlist
+from .profiles import effect_presets, model_label
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,13 +60,21 @@ class HelloFairyLight(CoordinatorEntity[HelloFairyCoordinator], LightEntity):
         self._attr_unique_id = coordinator.device_address
         self._attr_device_info = DeviceInfo(
             manufacturer="Hello Fairy",
-            model=coordinator.device_name,
+            model=model_label(coordinator.studio_snapshot.get("device_info")),
             serial_number=coordinator.device_address,
             identifiers={(DOMAIN, coordinator.device_address)},
         )
 
     @callback
     def _handle_coordinator_update(self) -> None:
+        info = self.coordinator.studio_snapshot.get("device_info")
+        if info:
+            registry = dr.async_get(self.hass)
+            device = registry.async_get_device(identifiers={(DOMAIN, self.coordinator.device_address)})
+            if device:
+                registry.async_update_device(
+                    device.id, model=model_label(info), sw_version=info.get("firmware")
+                )
         self.async_write_ha_state()
 
     @property
@@ -101,7 +111,9 @@ class HelloFairyLight(CoordinatorEntity[HelloFairyCoordinator], LightEntity):
         if self.coordinator.data.mode == 2 and self.coordinator.data.current_preset:
             # Find effect name by preset number
             preset_num = self.coordinator.data.current_preset
-            for effect_name, preset_value in EFFECT_PRESETS.items():
+            for effect_name, preset_value in effect_presets(
+                self.coordinator.studio_snapshot.get("device_info")
+            ).items():
                 if preset_value == preset_num:
                     return effect_name
         return None
@@ -118,7 +130,7 @@ class HelloFairyLight(CoordinatorEntity[HelloFairyCoordinator], LightEntity):
 
         if ATTR_EFFECT in kwargs:
             effect_name = kwargs[ATTR_EFFECT]
-            if effect_name not in EFFECT_PRESETS:
+            if effect_name not in effect_presets(self.coordinator.studio_snapshot.get("device_info")):
                 await self.coordinator.set_power(True)
             await self.coordinator.set_effect(effect_name, brightness=brightness_100)
         elif ATTR_RGB_COLOR in kwargs:
