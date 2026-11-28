@@ -6,7 +6,7 @@ by their own existing verified-device checks; profiles do not authorize writes.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -63,4 +63,8 @@ def resolve_profile(device_info: Mapping[str, object] | None) -> ProductProfile:
     for received, wanted in zip(actual, expected, strict=True):
         if received is not None and received != wanted:
             return generic
-    return profile
+    return replace(
+        profile,
+        reported_firmware=generic.reported_firmware,
+        reported_dimensions=generic.reported_dimensions,
+    )
