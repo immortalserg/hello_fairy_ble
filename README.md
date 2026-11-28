@@ -1,8 +1,8 @@
-# Hello Fairy Bluetooth Lights Integration for Home Assistant
+# Hello Fairy Universal BLE for Home Assistant
 
 ![Hello Fairy String Lights](string.jpg)
 
-This custom integration allows you to control Hello Fairy Bluetooth LED string lights from Home Assistant. The integration supports full RGB color control, brightness adjustment, and all built-in animated effects.
+This is an independent, coexistence-safe fork of [nzrutman/hello_fairy_ble](https://github.com/nzrutman/hello_fairy_ble), evolving into a multi-device Hello Fairy Bluetooth integration. Current proven controls originate from the upstream integration; support for additional hardware profiles is being developed. The original remains installable alongside this fork.
 
 ## Features
 
@@ -14,7 +14,7 @@ This custom integration allows you to control Hello Fairy Bluetooth LED string l
 
 ## Supported Devices
 
-This integration works with Hello Fairy Bluetooth LED string lights that advertise with the name pattern `Hello Fairy-*`.  These used to be sold directly under the "Hello Fairy" brand; now I seem to find them under different names such as "Minetom". I'm not sure if the bluetooth identifier has changed as well, but hopefully these will be autodetected as well. If your Bluetooth string lights are controlled via the Hello Fairy app, they will likely work with this integration.
+Currently detected devices include the upstream `Hello Fairy-*` name pattern, the standard advertised Hello Fairy GATT service, and controllers with the MAC-derived advertised service UUID, such as Curtain Lights `BE:29:71:00:13:2A`. MAC-derived UUID discovery is available through **Add Integration** (manual flow), not automatic background discovery. Discovery does not prove full device/protocol compatibility. Unsupported devices retain conservative capabilities.
 
 ## Requirements
 
@@ -30,18 +30,51 @@ Choose one of the following methods to install the integration:
 
 A. Install via HACS (Recommended)
    - Open Home Assistant and click on **HACS** in the sidebar.
-   - Search for **"Hello Fairy"** and select it.
-   - Click **"Download"**.
+   - Add `https://github.com/immortalserg/hello_fairy_ble` as a **custom repository** of type **Integration**.
+   - Select **Hello Fairy Universal BLE** and click **Download**.
+   - This installs the distinct `hello_fairy_universal` domain; do not overwrite the upstream installation.
 
 B. Install manually
-   - Copy the `custom_components/hello_fairy_ble` folder to your Home Assistant `config/custom_components/` directory
+   - Copy the `custom_components/hello_fairy_universal` folder to your Home Assistant `config/custom_components/` directory
 
 ### 2. Configure
    - **Restart Home Assistant**.
    - After restarting, navigate to **Settings > Devices & Services**.
-   - Click **"Add Integration"**, find **"Hello Fairy Bluetooth Lights"**, and follow the prompts.
+   - Click **"Add Integration"**, find **"Hello Fairy Universal BLE"**, and follow the prompts.
 
 The integration uses [Bluetooth discovery](https://www.home-assistant.io/integrations/bluetooth/) to automatically find Hello Fairy devices within Bluetooth range.
+
+## Coexistence with the original Hello Fairy integration
+
+**Both integrations can be installed together in one Home Assistant instance.**
+
+| Resource | Original (nzrutman) | Universal fork |
+|---|---|---|
+| Domain | `hello_fairy_ble` | `hello_fairy_universal` |
+| Python integration folder | `custom_components/hello_fairy_ble` | `custom_components/hello_fairy_universal` |
+| Services/actions | `hello_fairy_ble.*` | `hello_fairy_universal.*` |
+| Curtain Studio URL | `/hello-fairy-studio` | `/hello-fairy-universal-studio` |
+| Static frontend URL | `/hello_fairy_ble_static` | `/hello_fairy_universal_static` |
+| WebSocket namespace | `hello_fairy_ble/studio/*` | `hello_fairy_universal/studio/*` |
+| Saved designs | Separate HA storage namespace | Separate HA storage namespace |
+
+**One physical Bluetooth controller must belong to one integration only.**
+The fork filters out devices registered in the original integration and refuses to
+start if the original already owns the same MAC address. Since upstream cannot be
+changed from this repository, **do not add a controller already managed by this
+fork to the original integration afterwards**. BLE ownership cannot be arbitrated
+across independent integrations; trying to control the same MAC twice causes
+transport conflicts. Other devices can be assigned freely between integrations.
+
+**Migration note:** existing original entities and configuration are deliberately
+not migrated or removed. If you want to move one device, remove that device from
+the original integration first, then add it through the Universal integration.
+Old `hello_fairy_ble.*` automations must be pointed at the new
+`hello_fairy_universal.*` services as appropriate. Studio design libraries
+remain separate by default.
+
+See [UNIVERSAL_DEVICES.md](UNIVERSAL_DEVICES.md) for the current discovery scope
+and feature-safety limitations.
 
 ## Usage
 
@@ -52,7 +85,7 @@ Once configured, your Hello Fairy lights will appear as a light entity in Home A
 - **Brightness**: Adjust brightness with the brightness slider
 - **Effects**: Choose from 14 built-in effects in the effect dropdown
 - **Preset**: There is also a separate numerical control to select any of the full range of effects by number
-- **Refresh status**: A diagnostic button entity (and `hello_fairy_ble.refresh_status` action) lets you explicitly request current device status (`AA 01 00 AB`) without startup or background polling
+- **Refresh status**: A diagnostic button entity (and `hello_fairy_universal.refresh_status` action) lets you explicitly request current device status (`AA 01 00 AB`) without startup or background polling
 
 ### Available Effects
 
@@ -77,9 +110,7 @@ The integration includes the following preset effects in the light effects dropd
 
 # Technical Implementation
 
-This integration implements the Hello Fairy protocol I initially worked out for an [ESPHome project](https://community.home-assistant.io/t/control-hello-fairy-ble-string-lights-with-esphome/818595). My conclusion there is that really I should have written a Home Assistant *Integration* rather than custom ESP32 yaml; not only is all the send/ack/notify stuff already mostly handled in the HA libraries, but also you get to use any/all of your Bluetooth proxies (e.g. ESP32's configured with esphome.bluetooth-proxy) automatically, instead of hard-coding a specific MAC into a specific ESP.
-
-So, a year later, here is that integration (my first).
+The original integration and its protocol implementation were developed by [nzrutman](https://github.com/nzrutman/hello_fairy_ble), following the [ESPHome protocol project](https://community.home-assistant.io/t/control-hello-fairy-ble-string-lights-with-esphome/818595). This fork retains that attribution and adds independent installation, broader BLE discovery, and a conservative device-profile registry.
 
 ### Protocol Details
 
@@ -115,7 +146,7 @@ Commands use the following structure:
 
 ### Status Notifications
 
-The device sends status updates via BLE notifications when state changes from the remote. You can also explicitly request current device state using the diagnostic **Refresh status** button entity, the `hello_fairy_ble.refresh_status` action, or **Read device status** in Curtain Studio (command `01`); reported fields depend on the device profile.
+The device sends status updates via BLE notifications when state changes from the remote. You can also explicitly request current device state using the diagnostic **Refresh status** button entity, the `hello_fairy_universal.refresh_status` action, or **Read device status** in Curtain Studio (command `01`); reported fields depend on the device profile.
 
 - Power state (byte 6): `00` = off, `01` = on
 - Mode (byte 7): `01` = color mode, `02` = preset mode
@@ -130,7 +161,7 @@ Studio provides image import, painting, patterns, text, saved designs, multi-cur
 
 ### Installation and compatibility
 
-Version 2.1 requires Home Assistant **2026.9.3 or newer**. Back up the existing integration folder, install the complete `custom_components/hello_fairy_ble` folder, restart HA and refresh the browser. Keep existing configured devices. Open **Curtain Studio** in the sidebar as an administrator; the header should show **2.1.0**.
+Version 2.1 requires Home Assistant **2026.9.3 or newer**. Install the complete `custom_components/hello_fairy_universal` folder alongside the original `custom_components/hello_fairy_ble` directory, restart HA and refresh the browser. The two integrations have separate config entries: add devices to Universal separately. No automatic migration occurs. Open **Curtain Studio** in the sidebar as an administrator; the header should show **2.1.0**.
 
 DIY uploads require verified ATT MTU ≥245 and at least 242 bytes per write. Both ESPHome Bluetooth proxies (the tested ESPHome 2026.9.1 proxy reported MTU 512 and capacity 509) and direct local Linux BlueZ adapters (via lazy MTU acquisition) are supported. When multiple curtains/lights are configured, the integration shares BLE connection slots automatically (keeping at most 2 active connections open and evicting the least-recently-used idle device before connecting another) so 4+ devices can share a single 3-slot ESPHome ESP32 proxy. The integration reproduces the captured Android six-packet transfer and refuses unsupported capacity; it does not probe oversized writes or fall back to many tiny image packets. Standard light controls remain available when DIY is unsupported.
 
@@ -142,7 +173,7 @@ See [STUDIO_GUIDE.md](STUDIO_GUIDE.md) for all controls, automation actions and 
 
 Device reports are separate from upload history and local previews. Full pixel readback and synchronized cross-curtain movement are unproven. Native font uploads, extra device storage, true firmware pause and scene loops remain unavailable. Native schedules use a fixed offset and need review after timezone/DST changes. These limits do not affect the ordinary string-light controls.
 
-For troubleshooting, close the phone app if it holds the Bluetooth connection and use the debug logging configuration below. If Studio is missing, check that HA loaded the integration and that the account is an administrator. For rollback, restore the backed-up integration folder and restart HA without deleting configured devices.
+For troubleshooting, close the phone app if it holds the Bluetooth connection and use the debug logging configuration below. If Studio is missing, check that HA loaded the integration and that the account is an administrator. For rollback, uninstall this fork's `hello_fairy_universal` integration and restart HA; do not delete or replace the upstream integration.
 
 ## Troubleshooting
 
@@ -172,7 +203,7 @@ logger:
 
 ## Contributing
 
-This integration is based on the protocol reverse-engineering work originally from my [`fairy.yaml` ESPHome configuration](https://community.home-assistant.io/t/control-hello-fairy-ble-string-lights-with-esphome). Contributions and improvements are welcome!
+This fork builds on the original [nzrutman/hello_fairy_ble](https://github.com/nzrutman/hello_fairy_ble) and its [ESPHome research](https://community.home-assistant.io/t/control-hello-fairy-ble-string-lights-with-esphome). Contributions and device-specific evidence are welcome.
 
 ## License
 
