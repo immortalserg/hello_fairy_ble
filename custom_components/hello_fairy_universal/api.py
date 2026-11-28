@@ -322,9 +322,18 @@ class HelloFairyAPI(NativeControls):
                 "remove the device from one integration before sending commands"
             )
 
+    async def _enforce_exclusive_ownership(self) -> None:
+        """Release this fork's live link when the original claims this controller."""
+        try:
+            self._assert_exclusive_ownership()
+        except ConnectionError:
+            if self._client is not None:
+                await self._disconnect_transport_locked()
+            raise
+
     async def _ensure_connected(self) -> None:
         """Ensure we have a connected BLE client."""
-        self._assert_exclusive_ownership()
+        await self._enforce_exclusive_ownership()
         if self._refresh_ble_device() is None:
             raise ConnectionError("Hello Fairy device has not been discovered yet")
         if self._client is None or not self._client.is_connected:
@@ -509,7 +518,7 @@ class HelloFairyAPI(NativeControls):
 
     async def _write_packet_locked(self, packet: bytes, *, expect_ack: bool = False) -> None:
         """Write one already-framed packet while caller holds _command_lock."""
-        self._assert_exclusive_ownership()
+        await self._enforce_exclusive_ownership()
         if self._diy_transfer_client is not None:
             if self._client is not self._diy_transfer_client or not self._client.is_connected:
                 raise ConnectionError(
